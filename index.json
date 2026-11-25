@@ -1,6 +1,43 @@
 {
   "formatVersion": 1,
   "plugins": {
+    "hello-plugin": {
+      "repository": "abinest/hello-plugin",
+      "releases": [
+        {
+          "version": "0.1.0",
+          "prerelease": false,
+          "publishedAt": "2026-11-25T13:29:15Z",
+          "manifest": {
+            "id": "hello-plugin",
+            "version": "0.1.0",
+            "engines": {
+              "core": "^0.1.0",
+              "sdk": "^0.1.0"
+            },
+            "persona": {
+              "name": "Hello"
+            },
+            "storage": true,
+            "ui": true
+          },
+          "assets": {
+            "archive": {
+              "name": "hello-plugin-0.1.0.tgz",
+              "url": "https://api.github.com/repos/abinest/hello-plugin/releases/assets/791674081"
+            },
+            "checksum": {
+              "name": "hello-plugin-0.1.0.tgz.sha256",
+              "url": "https://api.github.com/repos/abinest/hello-plugin/releases/assets/791674074"
+            },
+            "manifest": {
+              "name": "plugin.json",
+              "url": "https://api.github.com/repos/abinest/hello-plugin/releases/assets/791674079"
+            }
+          }
+        }
+      ]
+    },
     "poll-plugin": {
       "repository": "abinest/poll-plugin",
       "releases": [
