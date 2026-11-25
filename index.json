@@ -1,4 +1,42 @@
 {
   "formatVersion": 1,
-  "plugins": {}
+  "plugins": {
+    "poll-plugin": {
+      "repository": "abinest/poll-plugin",
+      "releases": [
+        {
+          "version": "0.1.0",
+          "prerelease": false,
+          "publishedAt": "2026-11-25T13:06:11Z",
+          "manifest": {
+            "id": "poll-plugin",
+            "version": "0.1.0",
+            "engines": {
+              "core": "^0.1.0",
+              "sdk": "^0.1.0"
+            },
+            "persona": {
+              "name": "Polls"
+            },
+            "storage": true,
+            "ui": true
+          },
+          "assets": {
+            "archive": {
+              "name": "poll-plugin-0.1.0.tgz",
+              "url": "https://api.github.com/repos/abinest/poll-plugin/releases/assets/791594639"
+            },
+            "checksum": {
+              "name": "poll-plugin-0.1.0.tgz.sha256",
+              "url": "https://api.github.com/repos/abinest/poll-plugin/releases/assets/791594634"
+            },
+            "manifest": {
+              "name": "plugin.json",
+              "url": "https://api.github.com/repos/abinest/poll-plugin/releases/assets/791594636"
+            }
+          }
+        }
+      ]
+    }
+  }
 }
