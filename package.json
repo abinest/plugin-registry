@@ -1,0 +1,23 @@
+{
+  "name": "@abinest/plugin-registry",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.32.1",
+  "engines": {
+    "node": ">=22.19",
+    "pnpm": ">=10"
+  },
+  "description": "Append-only index of plugin releases in the abinest organization",
+  "license": "Apache-2.0",
+  "scripts": {
+    "build-index": "node --experimental-strip-types src/main.ts index.json",
+    "check-index": "node --experimental-strip-types src/check-index.ts index.json",
+    "test": "node --test --experimental-strip-types src/*.spec.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "typescript": "^7.0.2"
+  }
+}

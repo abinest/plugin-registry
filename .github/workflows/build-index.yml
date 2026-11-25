@@ -1,0 +1,74 @@
+name: Build plugin index
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+    inputs:
+      full-rebuild:
+        description: Ignore the committed index.json and rebuild it from every release (drops releases that no longer qualify).
+        type: boolean
+        default: false
+
+# Runs never overlap, so pushes cannot race. A pending run waits; it is never
+# cancelled in favor of an older one.
+concurrency:
+  group: build-index
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build-index:
+    name: Build index
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check App configuration
+        env:
+          APP_ID: ${{ vars.REGISTRY_APP_ID }}
+          HAS_KEY: ${{ secrets.REGISTRY_APP_PRIVATE_KEY != '' }}
+        run: |
+          if [ -z "$APP_ID" ] || [ "$HAS_KEY" != "true" ]; then
+            echo "::error::Set the REGISTRY_APP_ID variable and the REGISTRY_APP_PRIVATE_KEY secret (see README)"
+            exit 1
+          fi
+
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      # Read-only token for the plugin repositories; GITHUB_TOKEN only pushes here.
+      - name: Create App token
+        id: app-token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.REGISTRY_APP_ID }}
+          private-key: ${{ secrets.REGISTRY_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+
+      - name: Build index
+        env:
+          REGISTRY_TOKEN: ${{ steps.app-token.outputs.token }}
+          FULL_REBUILD: ${{ inputs.full-rebuild == true }}
+        run: |
+          args=(index.json --commit-message "$RUNNER_TEMP/commit-message.txt")
+          if [ "$FULL_REBUILD" = "true" ]; then
+            args+=(--full-rebuild)
+          fi
+          node --experimental-strip-types src/main.ts "${args[@]}"
+
+      - name: Commit index
+        run: |
+          if git diff --quiet -- index.json; then
+            echo "index.json unchanged"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.json
+          git commit --file "$RUNNER_TEMP/commit-message.txt"
+          git push
