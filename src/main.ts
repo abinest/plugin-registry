@@ -1,10 +1,11 @@
 import { appendFile, writeFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { applyDelta } from "./apply-delta.ts";
 import { collect } from "./collect.ts";
 import { createGitHubClient, type GitHubClient } from "./github.ts";
+import { listingTargets, readListing, writeListingFiles } from "./listing.ts";
 import { IndexReadError, readIndexFile } from "./read-index.ts";
 import { serializeIndex } from "./serialize.ts";
 import {
@@ -14,7 +15,14 @@ import {
   renderSummary,
   type RunReport,
 } from "./summary.ts";
-import { compareStrings, emptyIndex, releaseKey, type PluginIndex, type ReleaseRef } from "./types.ts";
+import {
+  compareStrings,
+  emptyIndex,
+  releaseKey,
+  type PluginIndex,
+  type Problem,
+  type ReleaseRef,
+} from "./types.ts";
 
 export interface RunOptions {
   indexPath: string;
@@ -52,6 +60,20 @@ export async function run(options: RunOptions): Promise<RunReport> {
   );
   const delta = applyDelta(base, releases);
 
+  // Which release is newest stable is known only now that the delta is applied.
+  const files = new Map<string, Uint8Array>();
+  const folders: string[] = [];
+  const listingWarnings: Problem[] = [];
+  for (const target of listingTargets(delta.index, options.fullRebuild ? "all" : delta.added)) {
+    const result = await readListing(options.client, target);
+    const plugin = delta.index.plugins.get(target.id)!;
+    if (result.listing) plugin.listing = result.listing;
+    else delete plugin.listing;
+    if (result.folder) folders.push(result.folder);
+    for (const [path, bytes] of result.files) files.set(path, bytes);
+    listingWarnings.push(...result.warnings);
+  }
+
   let added = delta.added;
   let removed: ReleaseRef[] = [];
   if (options.fullRebuild && committed) {
@@ -67,19 +89,26 @@ export async function run(options: RunOptions): Promise<RunReport> {
     added,
     removed,
     problems: delta.problems,
+    listingWarnings,
     index: delta.index,
     ...(committedUnreadable === undefined ? {} : { committedUnreadable }),
   };
 
   // Written only after every request succeeded, so a failed run never leaves
-  // a partial index behind.
+  // a partial index behind. A full rebuild has every listing, so it starts over.
+  await writeListingFiles(
+    dirname(options.indexPath),
+    options.fullRebuild ? ["listing"] : folders,
+    files,
+  );
   await writeFile(options.indexPath, serializeIndex(delta.index));
   if (options.commitMessagePath) await writeFile(options.commitMessagePath, renderCommitMessage(report));
   if (options.summaryPath) await appendFile(options.summaryPath, renderSummary(report));
-  log(renderAnnotations(report.problems));
+  log(renderAnnotations([...report.problems, ...report.listingWarnings]));
   log(
     `${report.mode}: ${added.length} added, ${removed.length} removed, ` +
-      `${report.problems.length} skipped, ${delta.index.plugins.size} plugins indexed\n`,
+      `${report.problems.length} skipped, ${report.listingWarnings.length} listing warnings, ` +
+      `${delta.index.plugins.size} plugins indexed\n`,
   );
   return report;
 }

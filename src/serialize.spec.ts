@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { describe, it } from "node:test";
 import { indexedRelease } from "./fixtures.ts";
 import { parseIndex } from "./read-index.ts";
@@ -14,10 +15,9 @@ describe("serializeIndex", () => {
     assert.equal(serializeIndex(emptyIndex()), '{\n  "formatVersion": 1,\n  "plugins": {}\n}\n');
   });
 
-  it("matches the committed initial index.json byte for byte", async () => {
-    const { readFile } = await import("node:fs/promises");
+  it("reproduces the committed index.json byte for byte", async () => {
     const committed = await readFile(new URL("../index.json", import.meta.url), "utf8");
-    assert.equal(serializeIndex(emptyIndex()), committed);
+    assert.equal(serializeIndex(parseIndex(committed)), committed);
   });
 
   it("writes two-space JSON with a trailing newline that parses back", () => {
@@ -82,6 +82,33 @@ describe("serializeIndex", () => {
       ["a", { repository: "abinest/a", releases: [...releases].reverse() }],
     ]);
     assert.equal(serializeIndex(forward), serializeIndex(backward));
+  });
+
+  it("writes listing after releases in a fixed key order and reads it back byte-identically", () => {
+    const listing = {
+      changelog: "listing/hello-plugin/CHANGELOG.md",
+      screenshots: ["listing/hello-plugin/screenshots/01.png"],
+      icon: "listing/hello-plugin/icon.png",
+      version: "0.1.0",
+    };
+    const text = serializeIndex(
+      indexOf([
+        ["hello-plugin", { listing, releases: [indexedRelease()], repository: "abinest/hello-plugin" }],
+        ["partial", { repository: "abinest/partial", releases: [], listing: { version: "1.0.0" } }],
+        ["plain", { repository: "abinest/plain", releases: [] }],
+      ]),
+    );
+    const { plugins } = JSON.parse(text);
+    assert.deepEqual(Object.keys(plugins["hello-plugin"]), ["repository", "releases", "listing"]);
+    assert.deepEqual(Object.keys(plugins["hello-plugin"].listing), [
+      "version",
+      "icon",
+      "screenshots",
+      "changelog",
+    ]);
+    assert.deepEqual(plugins.partial.listing, { version: "1.0.0" });
+    assert.deepEqual(Object.keys(plugins.plain), ["repository", "releases"]);
+    assert.equal(serializeIndex(parseIndex(text)), text);
   });
 
   it("uses a fixed key order outside the manifest and keeps the manifest verbatim", () => {

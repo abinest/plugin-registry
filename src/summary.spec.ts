@@ -16,6 +16,7 @@ function report(overrides: Partial<RunReport> = {}): RunReport {
         reason: 'plugin.json version "0.2.9" does not match tag "0.3.0"',
       },
     ],
+    listingWarnings: [],
     index: {
       plugins: new Map([
         [
@@ -52,6 +53,10 @@ describe("renderSummary", () => {
         "| --- | --- | --- |",
         '| abinest/hello-plugin | 0.3.0 | plugin.json version "0.2.9" does not match tag "0.3.0" |',
         "",
+        "### Listing warnings (0)",
+        "",
+        "None.",
+        "",
       ].join("\n"),
     );
   });
@@ -75,6 +80,22 @@ describe("renderSummary", () => {
       report({ mode: "full-rebuild", committedUnreadable: "index.json is not valid JSON" }),
     );
     assert.match(text, /removals are unknown: index\.json is not valid JSON/);
+  });
+
+  it("lists listing warnings apart from skipped releases", () => {
+    const text = renderSummary(
+      report({
+        problems: [],
+        listingWarnings: [
+          { repository: "abinest/hello-plugin", tag: "0.2.0", reason: "icon.png is missing" },
+        ],
+      }),
+    );
+    assert.match(text, /### Skipped \(0\)\n\nNone\./);
+    assert.match(
+      text,
+      /### Listing warnings \(1\)\n\n[^#]*\| abinest\/hello-plugin \| 0\.2\.0 \| icon\.png is missing \|/,
+    );
   });
 
   it("escapes pipes in table cells", () => {

@@ -33,7 +33,7 @@ export function applyDelta(base: PluginIndex, inputs: ReleaseInput[]): DeltaResu
   const plugins = new Map<string, IndexedPlugin>();
   const known = new Set<string>();
   for (const [id, plugin] of base.plugins) {
-    plugins.set(id, { repository: plugin.repository, releases: [...plugin.releases] });
+    plugins.set(id, { ...plugin, releases: [...plugin.releases] });
     for (const release of plugin.releases) known.add(releaseKey(plugin.repository, release.version));
   }
 

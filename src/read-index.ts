@@ -5,6 +5,7 @@ import {
   type IndexedPlugin,
   type IndexedRelease,
   type JsonObject,
+  type Listing,
   type PluginIndex,
 } from "./types.ts";
 
@@ -51,7 +52,23 @@ function parsePlugin(value: unknown, path: string): IndexedPlugin {
   return {
     repository: expectString(plugin.repository, `${path}.repository`),
     releases: releases.map((release, i) => parseRelease(release, `${path}.releases[${i}]`)),
+    ...(plugin.listing === undefined ? {} : { listing: parseListing(plugin.listing, `${path}.listing`) }),
   };
+}
+
+function parseListing(value: unknown, path: string): Listing {
+  const listing = expectObject(value, path);
+  const parsed: Listing = { version: expectString(listing.version, `${path}.version`) };
+  if (listing.icon !== undefined) parsed.icon = expectString(listing.icon, `${path}.icon`);
+  const screenshots = listing.screenshots;
+  if (screenshots !== undefined) {
+    if (!Array.isArray(screenshots)) fail(`${path}.screenshots`, "an array");
+    parsed.screenshots = screenshots.map((item, i) => expectString(item, `${path}.screenshots[${i}]`));
+  }
+  if (listing.changelog !== undefined) {
+    parsed.changelog = expectString(listing.changelog, `${path}.changelog`);
+  }
+  return parsed;
 }
 
 function parseRelease(value: unknown, path: string): IndexedRelease {

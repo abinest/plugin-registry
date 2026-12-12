@@ -50,6 +50,9 @@ function fakeClient(repos: FakeRepo[], assets: Record<string, string> = {}) {
         })),
       );
     },
+    async getBytes(path: string): Promise<Uint8Array> {
+      throw new GitHubRequestError(`unexpected ${path}`, 404);
+    },
     async downloadAsset(url: string): Promise<string> {
       downloads.push(url);
       const text = assets[url];

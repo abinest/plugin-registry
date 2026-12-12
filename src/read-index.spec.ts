@@ -60,6 +60,33 @@ describe("parseIndex", () => {
     });
   });
 
+  const withListing = (listing: unknown) =>
+    JSON.stringify({
+      formatVersion: 1,
+      plugins: { hello: { repository: "abinest/hello", releases: [], listing } },
+    });
+
+  it("reads a full, a partial and an absent listing", () => {
+    const full = {
+      version: "0.2.0",
+      icon: "listing/hello/icon.png",
+      screenshots: ["listing/hello/screenshots/01.png"],
+      changelog: "listing/hello/CHANGELOG.md",
+    };
+    assert.deepEqual(parseIndex(withListing(full)).plugins.get("hello")?.listing, full);
+    const partial = { version: "0.2.0", changelog: "listing/hello/CHANGELOG.md" };
+    assert.deepEqual(parseIndex(withListing(partial)).plugins.get("hello")?.listing, partial);
+    assert.equal("listing" in parseIndex(withListing(undefined)).plugins.get("hello")!, false);
+  });
+
+  it("rejects a malformed listing and names the path", () => {
+    for (const listing of ["x", null, {}, { version: 1 }, { version: "1", icon: 2 },
+      { version: "1", screenshots: "a" }, { version: "1", screenshots: [1] }, { version: "1", changelog: [] }]) {
+      assert.throws(() => parseIndex(withListing(listing)), IndexReadError, JSON.stringify(listing));
+    }
+    assert.throws(() => parseIndex(withListing({ version: 1 })), /plugins\["hello"\]\.listing\.version/);
+  });
+
   it("keeps an id named __proto__ as a plugin", () => {
     const text = `{ "formatVersion": 1, "plugins": { "__proto__": ${JSON.stringify({
       repository: "abinest/odd",

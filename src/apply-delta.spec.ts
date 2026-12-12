@@ -243,6 +243,18 @@ describe("applyDelta base entries", () => {
     );
   });
 
+  it("carries listing over, with and without a new release", () => {
+    const base = baseIndex();
+    const listing = { version: "0.1.0", icon: "listing/hello-plugin/icon.png" };
+    const other = { version: "0.1.0", changelog: "listing/archived/CHANGELOG.md" };
+    base.plugins.get("hello-plugin")!.listing = listing;
+    base.plugins.get("archived")!.listing = other;
+    const result = applyDelta(base, [releaseInput({ tag: "0.2.0" })]);
+    assert.deepEqual(result.added.map((r) => r.version), ["0.2.0"]);
+    assert.deepEqual(result.index.plugins.get("hello-plugin")?.listing, listing);
+    assert.deepEqual(result.index.plugins.get("archived")?.listing, other);
+  });
+
   it("reproduces the same index from an empty base", () => {
     const inputs = [
       releaseInput({ tag: "0.1.0", publishedAt: "2026-01-01T00:00:00Z" }),
