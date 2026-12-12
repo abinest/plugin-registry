@@ -36,7 +36,11 @@
             }
           }
         }
-      ]
+      ],
+      "listing": {
+        "version": "0.1.0",
+        "changelog": "listing/hello-plugin/CHANGELOG.md"
+      }
     },
     "poll-plugin": {
       "repository": "abinest/poll-plugin",
@@ -73,7 +77,11 @@
             }
           }
         }
-      ]
+      ],
+      "listing": {
+        "version": "0.1.0",
+        "changelog": "listing/poll-plugin/CHANGELOG.md"
+      }
     }
   }
 }
