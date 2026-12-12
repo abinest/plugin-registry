@@ -62,6 +62,26 @@ describe("createGitHubClient", () => {
     assert.equal(calls[0]!.headers.Accept, "application/octet-stream");
   });
 
+  it("returns bytes unchanged", async () => {
+    const bytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x00, 0xff, 0xfe]);
+    const { fetch, calls } = stubFetch(() => new Response(bytes));
+    const result = await createGitHubClient({ token: "t", fetch }).getBytes(
+      "/repos/abinest/hello/git/blobs/abc",
+      "application/vnd.github.raw+json",
+    );
+    assert.deepEqual(result, bytes);
+    assert.equal(calls[0]!.url, "https://api.github.com/repos/abinest/hello/git/blobs/abc");
+    assert.equal(calls[0]!.headers.Accept, "application/vnd.github.raw+json");
+  });
+
+  it("throws when bytes cannot be fetched", async () => {
+    const { fetch } = stubFetch(() => new Response("bad gateway", { status: 502 }));
+    await assert.rejects(
+      createGitHubClient({ token: "t", fetch }).getBytes("/x", "*/*"),
+      (error: unknown) => error instanceof GitHubRequestError && error.status === 502,
+    );
+  });
+
   it("throws on a server error", async () => {
     const { fetch } = stubFetch(() => new Response("bad gateway", { status: 502 }));
     await assert.rejects(

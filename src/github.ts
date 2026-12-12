@@ -17,6 +17,8 @@ export interface GitHubClient {
   paginate<T>(path: string, pick: (body: unknown) => T[]): Promise<T[]>;
   /** Downloads a release asset from its API URL. */
   downloadAsset(url: string): Promise<string>;
+  /** The response body as it was sent, for files that are not text. */
+  getBytes(path: string, accept: string): Promise<Uint8Array>;
 }
 
 export interface GitHubClientOptions {
@@ -67,6 +69,15 @@ export function createGitHubClient(options: GitHubClientOptions): GitHubClient {
     }
   }
 
+  async function download<T>(url: string, accept: string, read: (r: Response) => Promise<T>) {
+    try {
+      return await read(await request(url, accept));
+    } catch (error) {
+      if (error instanceof GitHubRequestError) throw error;
+      throw new GitHubRequestError(`GET ${url} failed: ${(error as Error).message}`);
+    }
+  }
+
   return {
     async getJson<T>(path: string): Promise<T> {
       const url = resolve(path);
@@ -84,13 +95,12 @@ export function createGitHubClient(options: GitHubClientOptions): GitHubClient {
       return items;
     },
 
-    async downloadAsset(url: string): Promise<string> {
-      try {
-        return await (await request(url, "application/octet-stream")).text();
-      } catch (error) {
-        if (error instanceof GitHubRequestError) throw error;
-        throw new GitHubRequestError(`GET ${url} failed: ${(error as Error).message}`);
-      }
+    downloadAsset(url: string): Promise<string> {
+      return download(url, "application/octet-stream", (response) => response.text());
+    },
+
+    getBytes(path: string, accept: string): Promise<Uint8Array> {
+      return download(resolve(path), accept, async (r) => new Uint8Array(await r.arrayBuffer()));
     },
   };
 }

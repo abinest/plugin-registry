@@ -20,9 +20,18 @@ export interface IndexedRelease {
   };
 }
 
+/** The listing files stored for one release. Paths are relative to the repository root. */
+export interface Listing {
+  version: string;
+  icon?: string;
+  screenshots?: string[];
+  changelog?: string;
+}
+
 export interface IndexedPlugin {
   repository: string;
   releases: IndexedRelease[];
+  listing?: Listing;
 }
 
 // A Map rather than an object so that ids such as "__proto__" or "123" keep

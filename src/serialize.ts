@@ -3,6 +3,7 @@ import {
   compareStrings,
   type IndexedPlugin,
   type IndexedRelease,
+  type Listing,
   type PluginIndex,
 } from "./types.ts";
 
@@ -38,5 +39,11 @@ function pluginJson(plugin: IndexedPlugin) {
         manifest: { name: release.assets.manifest.name, url: release.assets.manifest.url },
       },
     })),
+    ...(plugin.listing ? { listing: listingJson(plugin.listing) } : {}),
   };
+}
+
+// JSON.stringify leaves out the keys that are undefined.
+function listingJson({ version, icon, screenshots, changelog }: Listing) {
+  return { version, icon, screenshots, changelog };
 }

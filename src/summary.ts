@@ -11,6 +11,8 @@ export interface RunReport {
   /** Set when a full rebuild could not read the committed index to diff against. */
   committedUnreadable?: string;
   problems: Problem[];
+  /** Listing files that were not stored; their releases are indexed all the same. */
+  listingWarnings: Problem[];
   index: PluginIndex;
 }
 
@@ -29,6 +31,17 @@ export function renderAnnotations(problems: Problem[]): string {
 
 function cell(text: string): string {
   return text.replaceAll("|", "\\|").replaceAll("\n", " ");
+}
+
+function problemTable(heading: string, problems: Problem[]): string[] {
+  const rows = problems.length
+    ? [
+        "| Repository | Tag | Reason |",
+        "| --- | --- | --- |",
+        ...problems.map((p) => `| ${cell(p.repository)} | ${cell(p.tag)} | ${cell(p.reason)} |`),
+      ]
+    : ["None."];
+  return [`### ${heading} (${problems.length})`, "", ...rows];
 }
 
 export function renderSummary(report: RunReport): string {
@@ -60,15 +73,11 @@ export function renderSummary(report: RunReport): string {
     }
     lines.push("");
   }
-  lines.push(`### Skipped (${report.problems.length})`, "");
-  if (report.problems.length) {
-    lines.push("| Repository | Tag | Reason |", "| --- | --- | --- |");
-    lines.push(
-      ...report.problems.map((p) => `| ${cell(p.repository)} | ${cell(p.tag)} | ${cell(p.reason)} |`),
-    );
-  } else {
-    lines.push("None.");
-  }
+  lines.push(
+    ...problemTable("Skipped", report.problems),
+    "",
+    ...problemTable("Listing warnings", report.listingWarnings),
+  );
   return `${lines.join("\n")}\n`;
 }
 
