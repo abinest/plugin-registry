@@ -42,6 +42,55 @@
         "changelog": "listing/hello-plugin/CHANGELOG.md"
       }
     },
+    "plan-poker": {
+      "repository": "abinest/plan-poker",
+      "releases": [
+        {
+          "version": "0.1.0",
+          "prerelease": false,
+          "publishedAt": "2026-12-15T15:33:11Z",
+          "manifest": {
+            "id": "plan-poker",
+            "version": "0.1.0",
+            "name": "Planning Poker",
+            "description": "Estimate work together in Planning poker rooms: everyone picks a card, the cards turn over at once and the moderator saves the estimate.",
+            "category": "project-management",
+            "engines": {
+              "core": "^0.2.0",
+              "sdk": "^0.2.0"
+            },
+            "persona": {
+              "name": "Plan Poker"
+            },
+            "storage": true,
+            "ui": true
+          },
+          "assets": {
+            "archive": {
+              "name": "plan-poker-0.1.0.tgz",
+              "url": "https://api.github.com/repos/abinest/plan-poker/releases/assets/885792079"
+            },
+            "checksum": {
+              "name": "plan-poker-0.1.0.tgz.sha256",
+              "url": "https://api.github.com/repos/abinest/plan-poker/releases/assets/885792080"
+            },
+            "manifest": {
+              "name": "plugin.json",
+              "url": "https://api.github.com/repos/abinest/plan-poker/releases/assets/885792077"
+            }
+          }
+        }
+      ],
+      "listing": {
+        "version": "0.1.0",
+        "icon": "listing/plan-poker/icon.png",
+        "screenshots": [
+          "listing/plan-poker/screenshots/01.png",
+          "listing/plan-poker/screenshots/02.png"
+        ],
+        "changelog": "listing/plan-poker/CHANGELOG.md"
+      }
+    },
     "poll-plugin": {
       "repository": "abinest/poll-plugin",
       "releases": [
